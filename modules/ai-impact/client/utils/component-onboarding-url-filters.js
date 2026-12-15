@@ -34,6 +34,8 @@ export const ONBOARDING_SORT_KEYS = [
   'product',
   'status',
   'activity',
+  'targetVersion',
+  'features',
   'steps',
   'days',
   'created'
@@ -115,6 +117,9 @@ export function hydrateTableFiltersFromParams(params = {}, allowed) {
   const sort = ONBOARDING_SORT_KEYS.includes(params[ONBOARDING_URL_KEYS.sort])
     ? params[ONBOARDING_URL_KEYS.sort]
     : 'created'
+  if (params[ONBOARDING_URL_KEYS.sort] && params[ONBOARDING_URL_KEYS.sort] !== sort) {
+    errors.push('Saved sort column is invalid.')
+  }
   const sortDir = params[ONBOARDING_URL_KEYS.sortDir] === 'asc' ? 'asc' : 'desc'
 
   let highlight = ''

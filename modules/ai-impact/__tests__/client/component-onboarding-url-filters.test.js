@@ -88,6 +88,27 @@ describe('component-onboarding-url-filters', () => {
     expect(hydrated.error).toContain('activity')
   })
 
+  it('round-trips targetVersion and features sort keys', () => {
+    const params = buildTableFilterUrlPatch({
+      ...emptyTableState,
+      sort: 'features',
+      sortDir: 'desc'
+    })
+    const hydrated = hydrateTableFiltersFromParams(patchEntries(params), allowed)
+    expect(hydrated).toMatchObject({
+      sort: 'features',
+      sortDir: 'desc',
+      error: ''
+    })
+
+    const targetVersionParams = buildTableFilterUrlPatch({
+      ...emptyTableState,
+      sort: 'targetVersion',
+      sortDir: 'asc'
+    })
+    expect(hydrateTableFiltersFromParams(patchEntries(targetVersionParams), allowed).sort).toBe('targetVersion')
+  })
+
   it('omits cleared filter keys when syncing to navigation', () => {
     const updateParams = vi.fn()
     syncOnboardingUrlParams({ updateParams }, buildTableFilterUrlPatch(emptyTableState))

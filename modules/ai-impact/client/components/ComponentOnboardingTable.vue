@@ -218,6 +218,16 @@ function displayVersion(raw) {
   return group ? formatVersionGroupLabel(group) : raw
 }
 
+function targetVersionSortLabel(component) {
+  return displayVersion(component.targetVersion) || ''
+}
+
+function linkedFeaturesSortKey(component) {
+  const feats = component.linkedFeatures || []
+  if (!feats.length) return ''
+  return feats.slice().sort((a, b) => a.localeCompare(b)).join('\0')
+}
+
 // ── Derived list ──────────────────────────────────────────────────────────────
 
 function daysBetween(start, end) {
@@ -268,6 +278,14 @@ const componentList = computed(() => {
           return dir * a.completionStatus.localeCompare(b.completionStatus)
         case 'activity':
           return dir * (Number(isOffboarding(a)) - Number(isOffboarding(b)))
+        case 'targetVersion':
+          return dir * targetVersionSortLabel(a).localeCompare(targetVersionSortLabel(b))
+        case 'features': {
+          const aCount = (a.linkedFeatures || []).length
+          const bCount = (b.linkedFeatures || []).length
+          if (aCount !== bCount) return dir * (aCount - bCount)
+          return dir * linkedFeaturesSortKey(a).localeCompare(linkedFeaturesSortKey(b))
+        }
         case 'steps': {
           const aSteps = Object.values(stepsState(a)).filter(Boolean).length
           const bSteps = Object.values(stepsState(b)).filter(Boolean).length
@@ -533,16 +551,16 @@ function completionStatusDotClass(status) {
             Component <span class="ml-1 opacity-60">{{ sortIcon('component') }}</span>
           </th>
           <th
-            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-20 cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
+            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap min-w-[5.5rem] cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
             @click="setSort('product')"
           >
-            Product <span class="ml-1 opacity-60">{{ sortIcon('product') }}</span>
+            <span class="inline-flex items-center gap-1">Product <span class="opacity-60">{{ sortIcon('product') }}</span></span>
           </th>
           <th
-            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-20 cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
+            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap min-w-[6rem] cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
             @click="setSort('activity')"
           >
-            Activity <span class="ml-1 opacity-60">{{ sortIcon('activity') }}</span>
+            <span class="inline-flex items-center gap-1">Activity <span class="opacity-60">{{ sortIcon('activity') }}</span></span>
           </th>
           <th
             class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-28 cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
@@ -550,11 +568,17 @@ function completionStatusDotClass(status) {
           >
             Status <span class="ml-1 opacity-60">{{ sortIcon('status') }}</span>
           </th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-28">
-            Target Version
+          <th
+            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap min-w-[7rem] cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
+            @click="setSort('targetVersion')"
+          >
+            <span class="inline-flex items-center gap-1">Target Version <span class="opacity-60">{{ sortIcon('targetVersion') }}</span></span>
           </th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-            Features
+          <th
+            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
+            @click="setSort('features')"
+          >
+            <span class="inline-flex items-center gap-1">Features <span class="opacity-60">{{ sortIcon('features') }}</span></span>
           </th>
           <th
             class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200"
